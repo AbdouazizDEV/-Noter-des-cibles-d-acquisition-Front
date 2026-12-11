@@ -12,7 +12,9 @@ import {
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { PageMeta } from "@/components/layout/page-meta";
+import { Notice } from "@/components/shared/notice";
 import { QueryState } from "@/components/shared/query-state";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { PageHeader } from "@/components/shared/page-header";
 import { OriginBadge, RetrievalStatusBadge, ScoreBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
@@ -138,18 +140,10 @@ export function TargetDetailScreen({ id }: { id: string }) {
                 Registre indisponible
               </Button>
             </div>
-            {notice ? (
-              <p className="text-sm text-foreground" role="status">
-                {notice}
-              </p>
-            ) : null}
-            {failure ? (
-              <p className="text-sm text-destructive" role="alert">
-                {failure}
-              </p>
-            ) : null}
+            {notice ? <Notice>{notice}</Notice> : null}
+            {failure ? <Notice tone="alert">{failure}</Notice> : null}
             <section className="space-y-3">
-              <h2 className="text-base font-medium">Champs</h2>
+              <SectionHeading title="Champs" />
               <FieldsTable fields={target.fields} />
             </section>
             <RegistryResult
@@ -161,7 +155,7 @@ export function TargetDetailScreen({ id }: { id: string }) {
         ) : null}
       </QueryState>
       <section className="space-y-3">
-        <h2 className="text-base font-medium">Historique des calculs</h2>
+        <SectionHeading title="Historique des calculs" />
         <QueryState query={historyQuery} label="Chargement de l'historique.">
           {historyQuery.data && historyQuery.data.length === 0 ? (
             <EmptyState title="Aucun calcul" description="Cette cible n'a pas encore d'historique." />
@@ -263,16 +257,12 @@ function RegistryResult({
 }) {
   return (
     <section className="space-y-2">
-      <h2 className="text-base font-medium">Registre public</h2>
+      <SectionHeading title="Registre public" />
       <p className="text-sm text-muted-foreground">
         Cette consultation lit le registre. Elle ne modifie pas la cible. L’enrichissement est l’action qui complète les champs vides.
       </p>
       {pending ? <p className="text-sm">Consultation du registre…</p> : null}
-      {error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Notice tone="alert">{error}</Notice> : null}
       {company ? (
         <p className="text-sm">
           SIREN {company.siren}, effectif {formatNumber(company.effectif)}, résultat net {formatNumber(company.resultat_net)}.

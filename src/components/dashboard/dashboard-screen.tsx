@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useTargetList } from "@/application/use-acquisition";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { QueryState } from "@/components/shared/query-state";
+import { SectionHeading } from "@/components/shared/section-heading";
 import { StatCard } from "@/components/shared/stat-card";
-import { ScoreBadge } from "@/components/shared/status-badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TargetTable } from "@/components/shared/target-table";
 import type { TargetSummary } from "@/domain/target";
-import { formatDateTime } from "@/lib/presentation";
 
 const PAGE_LIMIT = 100;
 
@@ -55,41 +54,16 @@ function DashboardContent({ items, total }: { items: TargetSummary[]; total: num
           hint={covered ? undefined : "Non calculé : la page ne couvre pas toutes les cibles."}
         />
       </div>
-      <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base font-medium">Cibles</h2>
-          <Link href="/entreprises" className="text-sm text-primary hover:underline">
-            Voir la liste
-          </Link>
-        </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nom</TableHead>
-              <TableHead>SIREN</TableHead>
-              <TableHead>Score</TableHead>
-              <TableHead>Complétude</TableHead>
-              <TableHead>Dernier calcul</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((target) => (
-              <TableRow key={target.id}>
-                <TableCell>
-                  <Link href={`/entreprises/${target.id}`} className="font-medium text-primary hover:underline">
-                    {target.name}
-                  </Link>
-                </TableCell>
-                <TableCell className="tabular-nums">{target.siren}</TableCell>
-                <TableCell>
-                  <ScoreBadge score={target.latestScore} />
-                </TableCell>
-                <TableCell className="tabular-nums">{target.latestCompleteness ?? "—"}</TableCell>
-                <TableCell>{formatDateTime(target.latestCalculatedAt)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <section className="space-y-4">
+        <SectionHeading
+          title="Cibles"
+          action={
+            <Link href="/entreprises" className="text-sm text-primary hover:underline">
+              Voir la liste
+            </Link>
+          }
+        />
+        <TargetTable targets={items} />
       </section>
     </div>
   );

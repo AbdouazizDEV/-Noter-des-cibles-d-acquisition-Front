@@ -1,5 +1,3 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-
 type StatCardProps = {
   label: string;
   value: string;
@@ -8,16 +6,10 @@ type StatCardProps = {
 
 export function StatCard({ label, value, hint }: StatCardProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        <CardTitle className="text-2xl tabular-nums">{value}</CardTitle>
-      </CardHeader>
-      {hint ? (
-        <CardContent>
-          <p className="text-sm text-muted-foreground">{hint}</p>
-        </CardContent>
-      ) : null}
-    </Card>
+    <article className="rounded-2xl border border-border bg-card px-4 py-4 shadow-[inset_0_2px_0_0_var(--copper)]">
+      <p className="text-[0.68rem] tracking-[0.14em] text-muted-foreground uppercase">{label}</p>
+      <p className="mt-2 font-heading text-3xl tabular-nums">{value}</p>
+      {hint ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{hint}</p> : null}
+    </article>
   );
 }

@@ -17,6 +17,7 @@ import {
 import type { CurrentUser } from "@/domain/auth";
 import { signOut } from "@/infrastructure/auth/actions";
 import { usePageMeta } from "@/components/layout/page-meta";
+import { GroupePonceletLogo } from "@/components/shared/brand-mark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -121,26 +122,18 @@ function Sidebar({
   return (
     <aside
       className={cn(
-        "flex h-svh flex-col bg-sidebar text-sidebar-foreground",
+        "relative flex h-svh flex-col bg-sidebar text-sidebar-foreground",
         collapsed ? "w-16" : "w-64",
       )}
     >
-      <div className={cn("flex items-center gap-2 px-3 py-4", collapsed && "justify-center")}>
-        <span className="grid size-8 shrink-0 place-items-center rounded-md bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
-          P
-        </span>
-        {collapsed ? null : (
-          <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold">Poncelet</span>
-            <span className="block truncate text-xs text-sidebar-foreground/70">Notation des cibles</span>
-          </span>
-        )}
+      <div className={cn("px-3 py-4", collapsed && "hidden")}>
+        <GroupePonceletLogo surface="dark" />
         {onClose ? (
           <Button
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="ml-auto text-sidebar-foreground hover:bg-sidebar-accent"
+            className="absolute top-3 right-3 text-sidebar-foreground hover:bg-sidebar-accent"
             aria-label="Fermer le menu"
             onClick={onClose}
           >
@@ -159,53 +152,60 @@ function Sidebar({
               aria-current={active ? "page" : undefined}
               title={collapsed ? item.label : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring",
-                active && "bg-sidebar-accent font-medium",
+                "flex items-center gap-2 rounded-xl px-2 py-2 text-sm hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring",
+                active && "bg-sidebar-accent font-medium shadow-[inset_2px_0_0_0_var(--copper)]",
                 collapsed && "justify-center",
               )}
             >
               <Icon aria-hidden="true" className="size-4 shrink-0" />
-              {collapsed ? <span className="sr-only">{item.label}</span> : item.label}
+              {collapsed ? <span className="sr-only">{item.label}</span> : <span className="truncate">{item.label}</span>}
             </Link>
           );
         })}
       </nav>
-      <div className="space-y-2 border-t border-sidebar-border p-3">
+      <div className="space-y-1 border-t border-sidebar-border p-3">
         {collapsed ? null : (
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium">{user.displayName}</p>
-            <p className="truncate text-xs text-sidebar-foreground/70">{user.entity.name}</p>
+          <div className="mb-2 min-w-0 px-2">
+            <p className="truncate text-sm">{user.displayName}</p>
+            <p className="truncate text-[0.65rem] tracking-[0.14em] text-sidebar-foreground/60 uppercase">{user.entity.name}</p>
           </div>
         )}
-        <div className={cn("flex gap-1", collapsed ? "flex-col items-center" : "flex-wrap")}>
-          <Link
-            href="/connexion"
-            title="Changer de compte"
-            aria-label="Changer de compte"
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-sidebar-foreground/80 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring"
+        <Link
+          href="/connexion"
+          title="Changer de compte"
+          aria-label="Changer de compte"
+          className={cn(
+            "flex items-center gap-2 px-2 py-1.5 text-xs text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring",
+            collapsed && "justify-center",
+          )}
+        >
+          <ArrowLeftRight aria-hidden="true" className="size-3.5 shrink-0" />
+          {collapsed ? <span className="sr-only">Changer de compte</span> : "Changer de compte"}
+        </Link>
+        <form action={signOut}>
+          <Button
+            type="submit"
+            variant="ghost"
+            size={collapsed ? "icon-sm" : "sm"}
+            className={cn(
+              "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground",
+              !collapsed && "w-full justify-start",
+            )}
+            aria-label="Quitter la session"
           >
-            <ArrowLeftRight aria-hidden="true" className="size-3.5" />
-            {collapsed ? <span className="sr-only">Changer de compte</span> : "Changer de compte"}
-          </Link>
-          <form action={signOut}>
-            <Button
-              type="submit"
-              variant="ghost"
-              size={collapsed ? "icon-sm" : "sm"}
-              className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
-              aria-label="Quitter la session"
-            >
-              <LogOut aria-hidden="true" />
-              {collapsed ? null : "Quitter"}
-            </Button>
-          </form>
-        </div>
+            <LogOut aria-hidden="true" />
+            {collapsed ? null : "Quitter"}
+          </Button>
+        </form>
         {onToggle ? (
           <Button
             type="button"
             variant="ghost"
             size={collapsed ? "icon-sm" : "sm"}
-            className="w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground"
+            className={cn(
+              "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground",
+              !collapsed && "w-full justify-start",
+            )}
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Déplier le menu" : "Réduire le menu"}
             onClick={onToggle}
@@ -231,7 +231,7 @@ function AppHeader({
   const trail = breadcrumbs.length > 1 ? breadcrumbs : [];
 
   return (
-    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-background/90 px-4 py-3 sm:px-6">
       <Button
         type="button"
         variant="outline"
@@ -249,7 +249,7 @@ function AppHeader({
               const last = index === trail.length - 1;
               return (
                 <span key={`${crumb.label}-${index}`} className="flex items-center gap-1">
-                  {index > 0 ? <span aria-hidden="true">/</span> : null}
+                  {index > 0 ? <span aria-hidden="true">·</span> : null}
                   {crumb.href && !last ? (
                     <Link href={crumb.href} className="hover:text-foreground hover:underline">
                       {crumb.label}
@@ -264,11 +264,8 @@ function AppHeader({
         ) : null}
       </div>
       <div className="hidden items-center gap-3 sm:flex">
-        <span className="rounded-md bg-secondary px-2 py-1 text-xs font-medium text-secondary-foreground">
-          {user.entity.name}
-          <span className="ml-1 text-muted-foreground">{user.entity.code}</span>
-        </span>
-        <span className="max-w-40 truncate text-sm text-foreground">{user.displayName}</span>
+        <span className="text-[0.68rem] tracking-[0.16em] text-copper uppercase">{user.entity.code}</span>
+        <span className="max-w-40 truncate text-sm">{user.displayName}</span>
       </div>
     </header>
   );

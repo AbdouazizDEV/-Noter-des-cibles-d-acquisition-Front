@@ -1,17 +1,17 @@
-import { Badge } from "@/components/ui/badge";
 import type { DataOrigin, MatchStatus, RetrievalStatus } from "@/domain/scoring";
+import { cn } from "@/lib/utils";
 
-const MATCH_PRESENTATION: Record<MatchStatus, { label: string; className: string }> = {
-  MATCH: { label: "Satisfait", className: "bg-success text-success-foreground" },
-  NO_MATCH: { label: "Non satisfait", className: "bg-warning text-warning-foreground" },
-  UNKNOWN: { label: "Non renseigné", className: "bg-muted text-muted-foreground" },
-  UNAVAILABLE: { label: "Indisponible", className: "bg-info text-info-foreground" },
+const MATCH_PRESENTATION: Record<MatchStatus, { label: string; pip: string }> = {
+  MATCH: { label: "Satisfait", pip: "bg-success" },
+  NO_MATCH: { label: "Non satisfait", pip: "bg-warning" },
+  UNKNOWN: { label: "Non renseigné", pip: "bg-muted-foreground" },
+  UNAVAILABLE: { label: "Indisponible", pip: "bg-info" },
 };
 
-const RETRIEVAL_PRESENTATION: Record<RetrievalStatus, { label: string; className: string }> = {
-  PRESENT: { label: "Présent", className: "bg-success text-success-foreground" },
-  MISSING: { label: "Manquant", className: "bg-muted text-muted-foreground" },
-  UNAVAILABLE: { label: "Indisponible", className: "bg-info text-info-foreground" },
+const RETRIEVAL_PRESENTATION: Record<RetrievalStatus, { label: string; pip: string }> = {
+  PRESENT: { label: "Présent", pip: "bg-success" },
+  MISSING: { label: "Manquant", pip: "bg-muted-foreground" },
+  UNAVAILABLE: { label: "Indisponible", pip: "bg-info" },
 };
 
 const ORIGIN_LABELS: Record<DataOrigin, string> = {
@@ -19,30 +19,35 @@ const ORIGIN_LABELS: Record<DataOrigin, string> = {
   REGISTRY: "Registre",
 };
 
+function Mark({ label, pip, labelledBy }: { label: string; pip: string; labelledBy?: string }) {
+  return (
+    <span className="inline-flex items-center gap-2 text-sm" aria-label={labelledBy}>
+      <span aria-hidden="true" className={cn("size-1.5 shrink-0", pip)} />
+      {label}
+    </span>
+  );
+}
+
 export function MatchStatusBadge({ status }: { status: MatchStatus }) {
   const presentation = MATCH_PRESENTATION[status];
-  return (
-    <Badge className={presentation.className} aria-label={`Statut du critère : ${presentation.label}`}>
-      {presentation.label}
-    </Badge>
-  );
+  return <Mark label={presentation.label} pip={presentation.pip} labelledBy={`Statut du critère : ${presentation.label}`} />;
 }
 
 export function RetrievalStatusBadge({ status }: { status: RetrievalStatus }) {
   const presentation = RETRIEVAL_PRESENTATION[status];
-  return <Badge className={presentation.className}>{presentation.label}</Badge>;
+  return <Mark label={presentation.label} pip={presentation.pip} />;
 }
 
 export function OriginBadge({ origin }: { origin: DataOrigin | null }) {
   if (origin === null) {
     return <span className="text-muted-foreground">—</span>;
   }
-  return <Badge variant="outline">{ORIGIN_LABELS[origin]}</Badge>;
+  return <span className="text-[0.68rem] tracking-[0.14em] uppercase">{ORIGIN_LABELS[origin]}</span>;
 }
 
 export function ScoreBadge({ score }: { score: string | null }) {
   if (score === null) {
-    return <Badge variant="outline">Non calculable</Badge>;
+    return <span className="text-sm text-muted-foreground">Non calculable</span>;
   }
-  return <span className="tabular-nums">{score}</span>;
+  return <span className="font-heading text-lg tabular-nums">{score}</span>;
 }

@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { useScoringParameters, useUpdateScoringParameter } from "@/application/use-acquisition";
+import { Field, SelectInput, TextInput } from "@/components/shared/field";
+import { Notice } from "@/components/shared/notice";
+import { Panel } from "@/components/shared/panel";
 import { QueryState } from "@/components/shared/query-state";
 import { Button } from "@/components/ui/button";
 import type { ComparisonRule, ScoringParameter, UpdateScoringParameterInput } from "@/domain/scoring";
 import { criterionLabel } from "@/domain/scoring";
-import { describeRule, errorMessage, fieldClassName, formatDateTime } from "@/lib/presentation";
+import { describeRule, errorMessage, formatDateTime } from "@/lib/presentation";
 
 export function ScoringScreen() {
   const query = useScoringParameters();
@@ -78,56 +81,47 @@ function ParameterForm({ parameter }: { parameter: ScoringParameter }) {
   }
 
   return (
-    <form
-      className="space-y-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10"
-      onSubmit={(event) => {
-        event.preventDefault();
-        save();
-      }}
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-base font-medium">{criterionLabel(parameter.criterion)}</h2>
-        <p className="text-xs text-muted-foreground">Mis à jour le {formatDateTime(parameter.updatedAt)}</p>
-      </div>
-      <p className="text-sm text-muted-foreground">Règle actuelle : {describeRule(parameter.rule)}</p>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="flex flex-col gap-1 text-sm">
-          Poids
-          <input className={fieldClassName} value={weight} onChange={(event) => setWeight(event.target.value)} inputMode="decimal" />
-        </label>
-        <label className="flex items-center gap-2 self-end text-sm">
-          <input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} />
-          Critère actif
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Type de règle
-          <select
-            className={fieldClassName}
-            value={draft.type}
-            onChange={(event) => setDraft({ ...draft, type: event.target.value as ComparisonRule["type"] })}
-          >
-            <option value="BETWEEN_INCLUSIVE">Entre deux bornes</option>
-            <option value="STARTS_WITH_ANY">Commence par</option>
-            <option value="EQUALS">Égal à</option>
-            <option value="GREATER_THAN">Supérieur à</option>
-          </select>
-        </label>
-      </div>
-      <RuleFields draft={draft} onChange={setDraft} />
-      <Button type="submit" disabled={update.isPending}>
-        {update.isPending ? "Enregistrement…" : "Enregistrer"}
-      </Button>
-      {message ? (
-        <p className="text-sm" role="status">
-          {message}
-        </p>
-      ) : null}
-      {failure ? (
-        <p className="text-sm text-destructive" role="alert">
-          {failure}
-        </p>
-      ) : null}
-    </form>
+    <Panel>
+      <form
+        className="space-y-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          save();
+        }}
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-2xl font-normal">{criterionLabel(parameter.criterion)}</h2>
+          <p className="text-xs text-muted-foreground">Mis à jour le {formatDateTime(parameter.updatedAt)}</p>
+        </div>
+        <p className="text-sm text-muted-foreground">Règle actuelle : {describeRule(parameter.rule)}</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field label="Poids">
+            <TextInput value={weight} onChange={(event) => setWeight(event.target.value)} inputMode="decimal" />
+          </Field>
+          <label className="flex items-center gap-2 self-end pb-2 text-sm">
+            <input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} />
+            Critère actif
+          </label>
+          <Field label="Type de règle">
+            <SelectInput
+              value={draft.type}
+              onChange={(event) => setDraft({ ...draft, type: event.target.value as ComparisonRule["type"] })}
+            >
+              <option value="BETWEEN_INCLUSIVE">Entre deux bornes</option>
+              <option value="STARTS_WITH_ANY">Commence par</option>
+              <option value="EQUALS">Égal à</option>
+              <option value="GREATER_THAN">Supérieur à</option>
+            </SelectInput>
+          </Field>
+        </div>
+        <RuleFields draft={draft} onChange={setDraft} />
+        <Button type="submit" disabled={update.isPending}>
+          {update.isPending ? "Enregistrement…" : "Enregistrer"}
+        </Button>
+        {message ? <Notice>{message}</Notice> : null}
+        {failure ? <Notice tone="alert">{failure}</Notice> : null}
+      </form>
+    </Panel>
   );
 }
 
@@ -144,50 +138,33 @@ function RuleFields({ draft, onChange }: { draft: RuleDraft; onChange: (draft: R
   if (draft.type === "BETWEEN_INCLUSIVE") {
     return (
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm">
-          Minimum
-          <input className={fieldClassName} value={draft.min} onChange={(event) => onChange({ ...draft, min: event.target.value })} />
-        </label>
-        <label className="flex flex-col gap-1 text-sm">
-          Maximum
-          <input className={fieldClassName} value={draft.max} onChange={(event) => onChange({ ...draft, max: event.target.value })} />
-        </label>
+        <Field label="Minimum">
+          <TextInput value={draft.min} onChange={(event) => onChange({ ...draft, min: event.target.value })} />
+        </Field>
+        <Field label="Maximum">
+          <TextInput value={draft.max} onChange={(event) => onChange({ ...draft, max: event.target.value })} />
+        </Field>
       </div>
     );
   }
   if (draft.type === "STARTS_WITH_ANY") {
     return (
-      <label className="flex flex-col gap-1 text-sm">
-        Préfixes, séparés par des virgules
-        <input
-          className={fieldClassName}
-          value={draft.prefixes}
-          onChange={(event) => onChange({ ...draft, prefixes: event.target.value })}
-        />
-      </label>
+      <Field label="Préfixes, séparés par des virgules">
+        <TextInput value={draft.prefixes} onChange={(event) => onChange({ ...draft, prefixes: event.target.value })} />
+      </Field>
     );
   }
   if (draft.type === "EQUALS") {
     return (
-      <label className="flex flex-col gap-1 text-sm">
-        Valeur attendue
-        <input
-          className={fieldClassName}
-          value={draft.expected}
-          onChange={(event) => onChange({ ...draft, expected: event.target.value })}
-        />
-      </label>
+      <Field label="Valeur attendue">
+        <TextInput value={draft.expected} onChange={(event) => onChange({ ...draft, expected: event.target.value })} />
+      </Field>
     );
   }
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      Seuil
-      <input
-        className={fieldClassName}
-        value={draft.threshold}
-        onChange={(event) => onChange({ ...draft, threshold: event.target.value })}
-      />
-    </label>
+    <Field label="Seuil">
+      <TextInput value={draft.threshold} onChange={(event) => onChange({ ...draft, threshold: event.target.value })} />
+    </Field>
   );
 }
 

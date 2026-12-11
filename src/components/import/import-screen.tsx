@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useImportTargets } from "@/application/use-acquisition";
+import { Notice } from "@/components/shared/notice";
 import { ScoreBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -56,11 +57,7 @@ export function ImportScreen() {
           {importFile.isPending ? "Import…" : "Importer"}
         </Button>
       </form>
-      {failure ? (
-        <p className="text-sm text-destructive" role="alert">
-          {failure}
-        </p>
-      ) : null}
+      {failure ? <Notice tone="alert">{failure}</Notice> : null}
       {result ? <ImportReport result={result} /> : null}
     </div>
   );

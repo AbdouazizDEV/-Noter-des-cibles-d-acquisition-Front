@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Building2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/shared/notice";
 import { DEMO_ACCOUNT_CHOICES, type DemoAccountId } from "@/infrastructure/auth/demo-account-choices";
 import { signIn } from "@/infrastructure/auth/actions";
+import { cn } from "@/lib/utils";
 
 export function AccountPicker({ activeId }: { activeId: DemoAccountId | null }) {
   const [pendingId, setPendingId] = useState<DemoAccountId | null>(null);
@@ -21,35 +21,37 @@ export function AccountPicker({ activeId }: { activeId: DemoAccountId | null }) 
   }
 
   return (
-    <div className="space-y-3">
-      {DEMO_ACCOUNT_CHOICES.map((account) => {
+    <div>
+      {DEMO_ACCOUNT_CHOICES.map((account, index) => {
         const pending = pendingId === account.id;
         const active = activeId === account.id;
         return (
-          <Button
+          <button
             key={account.id}
             type="button"
-            variant="outline"
-            className="h-auto w-full justify-start px-4 py-3 text-left"
+            className={cn(
+              "flex w-full items-center gap-4 border-b border-border py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60",
+              active && "shadow-[inset_2px_0_0_0_var(--copper)]",
+            )}
             disabled={pendingId !== null}
             aria-pressed={active}
             onClick={() => choose(account.id)}
           >
-            <Building2 aria-hidden="true" />
-            <span className="flex min-w-0 flex-col items-start">
-              <span className="font-medium text-foreground">{account.displayName}</span>
-              <span className="text-xs text-muted-foreground">Entité {account.entityName}</span>
+            <span className="w-8 font-heading text-2xl text-copper">{String(index + 1).padStart(2, "0")}</span>
+            <span className="min-w-0">
+              <span className="block font-heading text-xl">{account.displayName}</span>
+              <span className="text-xs tracking-[0.14em] text-muted-foreground uppercase">{account.entityName}</span>
             </span>
-            <span className="ml-auto text-xs text-muted-foreground">
-              {pending ? "Connexion…" : active ? "Session en cours" : "Choisir"}
+            <span className="ml-auto text-xs tracking-wide text-muted-foreground uppercase">
+              {pending ? "Connexion…" : active ? "En cours" : "Entrer"}
             </span>
-          </Button>
+          </button>
         );
       })}
       {error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
-        </p>
+        <div className="pt-3">
+          <Notice tone="alert">{error}</Notice>
+        </div>
       ) : null}
     </div>
   );
