@@ -64,14 +64,14 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
   }
 
   return (
-    <div className="flex min-h-svh bg-background">
+    <div className="flex h-svh overflow-hidden bg-background">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2"
       >
         Aller au contenu
       </a>
-      <div className="hidden md:block">
+      <div className="hidden h-full shrink-0 md:block">
         <Sidebar
           user={user}
           pathname={pathname}
@@ -92,13 +92,13 @@ export function AppShell({ user, children }: { user: CurrentUser; children: Reac
           </div>
         </div>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <AppHeader
           user={user}
           breadcrumbs={breadcrumbs}
           onOpenMenu={() => setMobileOpen(true)}
         />
-        <main id="contenu" className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main id="contenu" className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>
@@ -122,7 +122,7 @@ function Sidebar({
   return (
     <aside
       className={cn(
-        "relative flex h-svh flex-col bg-sidebar text-sidebar-foreground",
+        "relative flex h-full flex-col bg-sidebar text-sidebar-foreground",
         collapsed ? "w-16" : "w-64",
       )}
     >
