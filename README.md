@@ -35,6 +35,8 @@ npm run dev
 
 L'application écoute sur [http://localhost:3001](http://localhost:3001). Le port 3000 reste celui de l'API.
 
+La page d'accueil redirige vers `/connexion`. Deux analystes de démonstration sont proposés : Horus et Strong. Le profil affiché ensuite vient de `GET /auth/me`. Le jeton n'est pas stocké dans le navigateur.
+
 ## Vérifications
 
 ```bash
