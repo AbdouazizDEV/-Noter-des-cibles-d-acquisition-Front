@@ -56,6 +56,45 @@ export function formatNumber(value: number): string {
   return NUMBER_FORMAT.format(value);
 }
 
+export function formatScoreStatement(
+  score: string | null,
+  completeness: string | null,
+  options?: { registryUnavailable?: boolean },
+): string {
+  const incomplete = options?.registryUnavailable
+    ? ", incomplet parce que le registre est indisponible"
+    : "";
+  if (score === null && (completeness === null || completeness.trim() === "")) {
+    return `Aucun score calculable${incomplete}`;
+  }
+  const coverage = formatPercent(completeness);
+  const head =
+    score === null
+      ? `Aucun score calculable sur ${coverage} des critères`
+      : `${formatPercent(score)} calculé sur ${coverage} des critères`;
+  return `${head}${incomplete}`;
+}
+
+export function hasRegistryOutage(result: { unavailableWeight: string }): boolean {
+  const weight = Number(result.unavailableWeight.replace(",", "."));
+  return Number.isFinite(weight) && weight > 0;
+}
+
+function formatPercent(value: string | null): string {
+  if (value === null || value.trim() === "") {
+    return "—";
+  }
+  const normalized = value.trim().replace(",", ".");
+  if (!/^-?\d+(\.\d+)?$/.test(normalized)) {
+    return `${value} %`;
+  }
+  const [whole, fraction = ""] = normalized.split(".");
+  if (fraction === "" || /^0+$/.test(fraction)) {
+    return `${whole}\u00A0%`;
+  }
+  return `${whole},${fraction}\u00A0%`;
+}
+
 export function describeRule(rule: ComparisonRule): string {
   switch (rule.type) {
     case "BETWEEN_INCLUSIVE":

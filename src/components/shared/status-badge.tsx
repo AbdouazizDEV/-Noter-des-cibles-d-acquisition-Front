@@ -1,16 +1,17 @@
 import type { DataOrigin, MatchStatus, RetrievalStatus } from "@/domain/scoring";
+import { formatScoreStatement } from "@/lib/presentation";
 import { cn } from "@/lib/utils";
 
 const MATCH_PRESENTATION: Record<MatchStatus, { label: string; pip: string }> = {
-  MATCH: { label: "Satisfait", pip: "bg-success" },
-  NO_MATCH: { label: "Non satisfait", pip: "bg-warning" },
-  UNKNOWN: { label: "Non renseigné", pip: "bg-muted-foreground" },
+  MATCH: { label: "Correspond", pip: "bg-success" },
+  NO_MATCH: { label: "Ne correspond pas", pip: "bg-warning" },
+  UNKNOWN: { label: "Inconnu", pip: "bg-muted-foreground" },
   UNAVAILABLE: { label: "Indisponible", pip: "bg-info" },
 };
 
 const RETRIEVAL_PRESENTATION: Record<RetrievalStatus, { label: string; pip: string }> = {
   PRESENT: { label: "Présent", pip: "bg-success" },
-  MISSING: { label: "Manquant", pip: "bg-muted-foreground" },
+  MISSING: { label: "Inconnu", pip: "bg-muted-foreground" },
   UNAVAILABLE: { label: "Indisponible", pip: "bg-info" },
 };
 
@@ -45,9 +46,20 @@ export function OriginBadge({ origin }: { origin: DataOrigin | null }) {
   return <span className="text-[0.68rem] tracking-[0.14em] uppercase">{ORIGIN_LABELS[origin]}</span>;
 }
 
-export function ScoreBadge({ score }: { score: string | null }) {
-  if (score === null) {
-    return <span className="text-sm text-muted-foreground">Non calculable</span>;
-  }
-  return <span className="font-heading text-lg tabular-nums">{score}</span>;
+export function ScoreStatement({
+  score,
+  completeness,
+  registryUnavailable = false,
+  className,
+}: {
+  score: string | null;
+  completeness: string | null;
+  registryUnavailable?: boolean;
+  className?: string;
+}) {
+  return (
+    <span className={cn("text-sm leading-snug", className)}>
+      {formatScoreStatement(score, completeness, { registryUnavailable })}
+    </span>
+  );
 }

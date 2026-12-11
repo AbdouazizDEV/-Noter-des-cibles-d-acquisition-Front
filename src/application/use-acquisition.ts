@@ -30,10 +30,11 @@ export function useTarget(id: string) {
   });
 }
 
-export function useTargetCalculations(id: string) {
+export function useTargetCalculations(id: string, enabled = true) {
   return useQuery({
     queryKey: queryKeys.targetCalculations(id),
     queryFn: () => listTargetCalculations(id),
+    enabled: enabled && id.length > 0,
   });
 }
 

@@ -16,7 +16,8 @@ import { Notice } from "@/components/shared/notice";
 import { QueryState } from "@/components/shared/query-state";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { PageHeader } from "@/components/shared/page-header";
-import { OriginBadge, RetrievalStatusBadge, ScoreBadge } from "@/components/shared/status-badge";
+import { CriteriaTable } from "@/components/shared/criteria-table";
+import { OriginBadge, RetrievalStatusBadge, ScoreStatement } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { EnrichmentResult, RegistryCompany } from "@/domain/registry";
@@ -28,6 +29,8 @@ import {
   formatDateTime,
   formatFieldValue,
   formatNumber,
+  formatScoreStatement,
+  hasRegistryOutage,
 } from "@/lib/presentation";
 
 const FIELD_ORDER = ["revenue", "employeeCount", "nafCode", "region", "netIncome"] as const;
@@ -62,6 +65,7 @@ export function TargetDetailScreen({ id }: { id: string }) {
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const target = targetQuery.data;
+  const latestCalculation = historyQuery.data?.[0];
 
   async function confirmAction() {
     if (!action) {
@@ -72,9 +76,9 @@ export function TargetDetailScreen({ id }: { id: string }) {
       if (action === "recalculate") {
         const calculation = await recalculate.mutateAsync();
         setNotice(
-          calculation.score === null
-            ? "Un calcul a été enregistré. Le score n'est pas calculable."
-            : `Un calcul a été enregistré. Score ${calculation.score}, complétude ${calculation.completeness}.`,
+          `Un calcul a été enregistré. ${formatScoreStatement(calculation.score, calculation.completeness, {
+            registryUnavailable: hasRegistryOutage(calculation),
+          })}`,
         );
       } else {
         const result = await enrich.mutateAsync(action === "enrich-fail");
@@ -101,13 +105,23 @@ export function TargetDetailScreen({ id }: { id: string }) {
               ]}
             />
             <PageHeader title={target.name} description={`SIREN ${target.siren}`} />
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <span>
-                Score <ScoreBadge score={target.latestScore} />
-              </span>
-              <span className="tabular-nums">Complétude {target.latestCompleteness ?? "—"}</span>
-              <span>Dernier calcul {formatDateTime(target.latestCalculatedAt)}</span>
+            <div className="space-y-1 text-sm">
+              <p>
+                <ScoreStatement
+                  score={latestCalculation?.score ?? target.latestScore}
+                  completeness={latestCalculation?.completeness ?? target.latestCompleteness}
+                  registryUnavailable={latestCalculation ? hasRegistryOutage(latestCalculation) : false}
+                  className="font-heading text-lg"
+                />
+              </p>
+              <p className="text-muted-foreground">Dernier calcul {formatDateTime(target.latestCalculatedAt)}</p>
             </div>
+            {latestCalculation ? (
+              <section className="space-y-3">
+                <SectionHeading title="Critères" />
+                <CriteriaTable criteria={latestCalculation.evaluatedCriteria} />
+              </section>
+            ) : null}
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={() => setAction("recalculate")} disabled={recalculate.isPending || enrich.isPending}>
                 Recalculer
@@ -166,7 +180,6 @@ export function TargetDetailScreen({ id }: { id: string }) {
                 <TableRow>
                   <TableHead>Date</TableHead>
                   <TableHead>Score</TableHead>
-                  <TableHead>Complétude</TableHead>
                   <TableHead>Version</TableHead>
                   <TableHead>Détail</TableHead>
                 </TableRow>
@@ -175,10 +188,13 @@ export function TargetDetailScreen({ id }: { id: string }) {
                 {historyQuery.data.map((calculation) => (
                   <TableRow key={calculation.id}>
                     <TableCell>{formatDateTime(calculation.calculatedAt)}</TableCell>
-                    <TableCell>
-                      <ScoreBadge score={calculation.score} />
+                    <TableCell className="whitespace-normal">
+                      <ScoreStatement
+                        score={calculation.score}
+                        completeness={calculation.completeness}
+                        registryUnavailable={hasRegistryOutage(calculation)}
+                      />
                     </TableCell>
-                    <TableCell className="tabular-nums">{calculation.completeness}</TableCell>
                     <TableCell className="tabular-nums">{calculation.parametersVersion}</TableCell>
                     <TableCell>
                       <Link

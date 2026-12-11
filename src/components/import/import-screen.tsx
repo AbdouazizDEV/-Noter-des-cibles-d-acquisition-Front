@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Upload } from "lucide-react";
 import { useImportTargets } from "@/application/use-acquisition";
 import { Notice } from "@/components/shared/notice";
-import { ScoreBadge } from "@/components/shared/status-badge";
+import { ScoreStatement } from "@/components/shared/status-badge";
+import { TargetCriteriaDrawer } from "@/components/targets/target-criteria-drawer";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { ImportResult } from "@/domain/import-result";
+import type { TargetSummary } from "@/domain/target";
 import { errorMessage } from "@/lib/presentation";
 import { cn } from "@/lib/utils";
 
@@ -125,6 +126,8 @@ export function ImportScreen() {
 }
 
 function ImportReport({ result }: { result: ImportResult }) {
+  const [selected, setSelected] = useState<TargetSummary | null>(null);
+
   return (
     <div className="space-y-6">
       <section className="space-y-2">
@@ -139,7 +142,6 @@ function ImportReport({ result }: { result: ImportResult }) {
                 <TableHead>SIREN</TableHead>
                 <TableHead>Nom</TableHead>
                 <TableHead>Score</TableHead>
-                <TableHead>Complétude</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -148,14 +150,26 @@ function ImportReport({ result }: { result: ImportResult }) {
                   <TableCell>{row.line}</TableCell>
                   <TableCell className="tabular-nums">{row.siren}</TableCell>
                   <TableCell>
-                    <Link href={`/entreprises/${row.targetId}`} className="text-primary hover:underline">
+                    <button
+                      type="button"
+                      className="text-left text-primary hover:underline"
+                      onClick={() =>
+                        setSelected({
+                          id: row.targetId,
+                          siren: row.siren,
+                          name: row.name,
+                          latestScore: row.score,
+                          latestCompleteness: row.completeness,
+                          latestCalculatedAt: null,
+                        })
+                      }
+                    >
                       {row.name}
-                    </Link>
+                    </button>
                   </TableCell>
-                  <TableCell>
-                    <ScoreBadge score={row.score} />
+                  <TableCell className="whitespace-normal">
+                    <ScoreStatement score={row.score} completeness={row.completeness} />
                   </TableCell>
-                  <TableCell className="tabular-nums">{row.completeness}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -187,6 +201,14 @@ function ImportReport({ result }: { result: ImportResult }) {
           </Table>
         )}
       </section>
+      <TargetCriteriaDrawer
+        target={selected}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelected(null);
+          }
+        }}
+      />
     </div>
   );
 }

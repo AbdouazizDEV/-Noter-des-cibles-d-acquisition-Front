@@ -9,10 +9,10 @@ import { Notice } from "@/components/shared/notice";
 import { Panel } from "@/components/shared/panel";
 import { QueryState } from "@/components/shared/query-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { ScoreBadge } from "@/components/shared/status-badge";
+import { ScoreStatement } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import type { ScoreResult } from "@/domain/calculation";
-import { errorMessage, formatDateTime } from "@/lib/presentation";
+import { errorMessage, formatDateTime, hasRegistryOutage } from "@/lib/presentation";
 
 export function CalculationScreen({ targetId, calculationId }: { targetId: string; calculationId: string }) {
   const calculationQuery = useCalculation(calculationId);
@@ -49,7 +49,6 @@ export function CalculationScreen({ targetId, calculationId }: { targetId: strin
             </Link>
           </p>
           <ScoreSummary result={calculation} />
-          {calculation.reason ? <p className="text-sm">{calculation.reason}</p> : null}
           <CriteriaTable criteria={calculation.evaluatedCriteria} />
           {replay.isError ? <Notice tone="alert">{errorMessage(replay.error)}</Notice> : null}
           {replay.data ? (
@@ -59,7 +58,6 @@ export function CalculationScreen({ targetId, calculationId }: { targetId: strin
                 Ce résultat est recalculé à partir de l’instantané d’origine. Il n’est pas enregistré et ne change pas l’historique.
               </p>
               <ScoreSummary result={replay.data.replayed} />
-              {replay.data.replayed.reason ? <p className="text-sm">{replay.data.replayed.reason}</p> : null}
               <CriteriaTable criteria={replay.data.replayed.evaluatedCriteria} />
             </Panel>
           ) : null}
@@ -71,18 +69,22 @@ export function CalculationScreen({ targetId, calculationId }: { targetId: strin
 
 function ScoreSummary({ result }: { result: ScoreResult }) {
   return (
-    <MetricGrid>
-      <Metric label="Score">
-        <ScoreBadge score={result.score} />
-      </Metric>
-      <Metric label="Complétude">
-        <span className="tabular-nums">{result.completeness}</span>
-      </Metric>
-      <Metric label="Poids connu / total">
-        <span className="tabular-nums">
-          {result.knownWeight} / {result.totalWeight}
-        </span>
-      </Metric>
-    </MetricGrid>
+    <div className="space-y-4">
+      <p>
+        <ScoreStatement
+          score={result.score}
+          completeness={result.completeness}
+          registryUnavailable={hasRegistryOutage(result)}
+          className="font-heading text-lg"
+        />
+      </p>
+      <MetricGrid>
+        <Metric label="Poids connu / total">
+          <span className="tabular-nums">
+            {result.knownWeight} / {result.totalWeight}
+          </span>
+        </Metric>
+      </MetricGrid>
+    </div>
   );
 }

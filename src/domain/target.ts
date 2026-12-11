@@ -27,6 +27,7 @@ export type TargetSummary = {
   latestScore: string | null;
   latestCompleteness: string | null;
   latestCalculatedAt: string | null;
+  registryUnavailable?: boolean;
 };
 
 export type TargetFields = {
