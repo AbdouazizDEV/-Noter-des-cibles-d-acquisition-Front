@@ -1,6 +1,6 @@
 # Notation des cibles d'acquisition
 
-Frontend Next.js du Groupe Poncelet. Cette base relie l'interface au backend NestJS déjà en place. Les écrans métier ne sont pas encore développés.
+Frontend Next.js du Groupe Poncelet. L'interface appelle les routes de l'API : identité, cibles, import, enrichissement, calculs, rejeu, paramètres et registre.
 
 ## Stack
 
